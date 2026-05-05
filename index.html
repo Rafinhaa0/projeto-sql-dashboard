@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Dashboard SQL</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1 class="fade">Dashboard de Vendas</h1>
+
+    <!--DASHBOARD -->
+    <div class="cards">
+      <div class="card fade">
+        <h3>Faturamento</h3>
+        <p class="counter" data-target="200">0</p>
+      </div>
+
+      <div class="card fade">
+        <h3>Pedidos</h3>
+        <p class="counter" data-target="5">0</p>
+      </div>
+
+      <div class="card fade">
+        <h3>Clientes</h3>
+        <p class="counter" data-target="3">0</p>
+      </div>
+    </div>
+
+    <section class="fade">
+      <h2>Vendas por Cliente</h2>
+      <table>
+        <tr>
+          <th>Cliente</th>
+          <th>Total</th>
+        </tr>
+        <tr>
+          <td>João</td>
+          <td>R$ 120</td>
+        </tr>
+        <tr>
+          <td>Maria</td>
+          <td>R$ 80</td>
+        </tr>
+      </table>
+    </section>
+
+    <h1 class="fade">Projeto SQL - Sistema de Vendas</h1>
+
+    <section class="fade">
+      <h2>schema.sql</h2>
+      <pre><code>
+CREATE DATABASE vendas;
+USE vendas;
+
+CREATE TABLE clientes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(100),
+  email VARCHAR(100)
+);
+
+CREATE TABLE produtos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(100),
+  preco DECIMAL(10,2),
+  estoque INT
+);
+
+CREATE TABLE pedidos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  cliente_id INT,
+  data DATETIME,
+  FOREIGN KEY (cliente_id) REFERENCES clientes(id)
+);
+
+CREATE TABLE itens_pedido (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  pedido_id INT,
+  produto_id INT,
+  quantidade INT,
+  preco_unitario DECIMAL(10,2),
+  FOREIGN KEY (pedido_id) REFERENCES pedidos(id),
+  FOREIGN KEY (produto_id) REFERENCES produtos(id)
+);
+  </code></pre>
+    </section>
+
+    <section class="fade">
+      <h2>inserts.sql</h2>
+      <pre><code>
+INSERT INTO clientes (nome, email) VALUES
+('João Silva', 'joao@email.com'),
+('Maria Souza', 'maria@email.com');
+
+INSERT INTO produtos (nome, preco, estoque) VALUES
+('Arroz', 25.90, 50),
+('Feijão', 8.50, 100);
+
+INSERT INTO pedidos (cliente_id, data) VALUES
+(1, NOW()),
+(2, NOW());
+
+INSERT INTO itens_pedido (pedido_id, produto_id, quantidade, preco_unitario) VALUES
+(1, 1, 2, 25.90),
+(2, 2, 3, 8.50);
+  </code></pre>
+    </section>
+
+    <section class="fade">
+      <h2>consultas.sql</h2>
+      <pre><code>
+/*Total de vendas por cliente*/
+SELECT c.nome, SUM(i.quantidade * i.preco_unitario) AS total
+FROM clientes c
+JOIN pedidos p ON c.id = p.cliente_id
+JOIN itens_pedido i ON p.id = i.pedido_id
+GROUP BY c.nome;
+
+/*Produto mais vendido*/
+SELECT c.nome, SUM(i.quantidade * i.preco_unitario) AS total
+FROM clientes c
+JOIN pedidos p ON c.id = p.cliente_id
+JOIN itens_pedido i ON p.id = i.pedido_id
+GROUP BY c.nome;
+
+/*Total faturado */
+SELECT SUM(quantidade * preco_unitario) AS faturamento_total
+FROM itens_pedido;
+
+/*Clientes que mais compraram */
+SELECT c.nome, COUNT(p.id) AS total_pedidos
+FROM clientes c
+JOIN pedidos p ON c.id = p.cliente_id
+GROUP BY c.nome
+ORDER BY total_pedidos DESC;
+  </code></pre>
+    </section>
+
+    <script src="script.js"></script>
+  </body>
+</html>
